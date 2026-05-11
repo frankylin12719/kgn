@@ -83,6 +83,6 @@ export interface VisEdge {
   arrows?: string;         // 箭头方向（'to'=目标端箭头）
   color?: string;          // 边颜色
   width?: number;          // 边宽度
-  smooth?: { type: string; roundness: number };  // 平滑曲线配置
+  smooth?: { enabled: boolean; type: string; roundness: number };  // 平滑曲线配置
   font?: { size: number; align: string };         // 标签字体
 }

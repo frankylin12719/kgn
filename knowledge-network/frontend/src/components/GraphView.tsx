@@ -67,7 +67,7 @@ export default function GraphView({ nodes, edges, onSelectNode, onSelectEdge, ed
       arrows: 'to',                                          // 目标端显示箭头
       color: '#6b6f8a',
       width: 1.5,
-      smooth: { type: 'curvedCW', roundness: 0.2 },         // 顺时针弯曲连接线
+      smooth: { enabled: true, type: 'curvedCW', roundness: 0.2 },         // 顺时针弯曲连接线
       font: { size: 10, align: 'middle' },
     }));
 
@@ -104,7 +104,7 @@ export default function GraphView({ nodes, edges, onSelectNode, onSelectEdge, ed
       layout: { improvedLayout: true },                       // 优化布局算法
       edges: {
         color: { color: '#6b6f8a', highlight: '#6c5ce7', hover: '#6c5ce7' },
-        smooth: { type: 'curvedCW', roundness: 0.2 },
+        smooth: { enabled: true, type: 'curvedCW', roundness: 0.2 },
       },
     };
 
