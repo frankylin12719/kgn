@@ -1,0 +1,35 @@
+# ============================================
+# 一体化 Dockerfile
+# 多阶段构建：先分别编译前端和后端，再合并到一个镜像中
+# 最终镜像仅包含运行时依赖，体积最小化
+# ============================================
+
+# ---- 阶段 1：构建前端 ----
+FROM node:20-alpine AS frontend-build
+WORKDIR /app/frontend
+COPY frontend/package*.json ./               # 先复制依赖文件（利用 Docker 缓存层）
+RUN npm ci                                    # 安装依赖
+COPY frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
+COPY frontend/src ./src                       # 复制源码
+RUN npm run build                             # Vite 编译 → dist 目录
+
+# ---- 阶段 2：构建后端 ----
+FROM node:20-alpine AS backend-build
+WORKDIR /app/backend
+COPY backend/package*.json ./
+RUN npm ci                                    # 安装全部依赖（含 devDependencies）
+COPY backend/tsconfig.json ./
+COPY backend/src ./src                        # 复制源码
+RUN npm run build                             # TypeScript 编译 → dist 目录
+RUN npm ci --omit=dev                         # 重新安装仅生产依赖（减小体积）
+
+# ---- 阶段 3：最终运行镜像 ----
+FROM node:20-alpine
+WORKDIR /app
+# 从构建阶段复制产物
+COPY --from=backend-build /app/backend/dist ./dist           # 后端编译产物
+COPY --from=backend-build /app/backend/node_modules ./node_modules  # 后端生产依赖
+COPY --from=frontend-build /app/frontend/dist ./public       # 前端静态文件（后端托管）
+RUN mkdir -p /app/data                        # 创建数据持久化目录
+EXPOSE 3001                                    # 暴露端口
+CMD ["node", "dist/index.js"]                  # 启动 Express 服务
